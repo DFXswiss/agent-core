@@ -45,7 +45,9 @@ merged coverage gate (06-web.md §2.1–§2.5, §10.1–§10.4, §13; 07-testing
     the output directory.
 11. **`build:check`** builds twice into `web/node_modules/.tmp/build-check/{a,b}` and compares every file, then
     applies the index.html, bundle and manifest checks to the result and prints the build hash. `make platform-web`
-    runs it; `platform-web.yml` now runs the full gate (no skip any more).
+    runs it; `platform-web.yml` now runs the full gate (no skip any more; the workflow was later removed from
+    agent-core after the integration branch was merged into `develop` (#57); the platform is developed and tested in
+    DFXswiss/agent).
 12. **Platform root key.** The build compiles `VITE_PLATFORM_ROOT_KEY` from the environment (no `.env` file: the
     root `.gitignore` ignores `.env`, and Vite's env-file loading is off). Without it, the TEST key
     `TEST_ROOT_KEY` of `web/build/manifest.ts` is compiled in: the Ed25519 public key of the public seed

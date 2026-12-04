@@ -271,11 +271,13 @@ heads without `log_rollback`/`log_fork`; a follow-up prompt works; `rebuild-proj
 
 | Workflow | Repo | Trigger | Jobs |
 |---|---|---|---|
-| `platform-hub.yml` | agent-core | PR to `ad5f2026-agent-platform`, push to it | `hub`: ubuntu-latest, service `postgres:16` (port 55432), Python 3.12, `pip install -e ".[platform-test]"`, `coverage run -m pytest tests/platform`, `coverage report`; contract checks |
-| `platform-web.yml` | agent-core | same | `web`: Node 24, `npm ci`, `npm run lint`, `npm run test:coverage` (Vitest gate), `npx playwright install chromium`, `npm run test:e2e` (component specs with merged monocart gate), `npm run build` + SRI/CSP check |
-| `platform-runner.yml` | agent | same | `runner`: ubuntu-latest (portable parts) and macos-latest (macOS-specific code paths with injected tools), Python 3.12, ephemeral PG, `.coveragerc-platform`, uploads `.coverage.*` |
+| `platform-runner.yml` | agent | PR to `ad5f2026-agent-platform`, push to it | `runner`: ubuntu-latest (portable parts) and macos-latest (macOS-specific code paths with injected tools), Python 3.12, ephemeral PG, `.coveragerc-platform`, uploads `.coverage.*` |
 | `platform-guest-linux.yml` | agent | same | `guest-linux`: ubuntu-24.04, root via sudo, Landlock/systemd/nftables tests (marker `linux`), uploads `.coverage.linux.*`; `combine`: downloads all coverage artefacts, combines with path mapping, enforces 100 % |
 
+- agent-core: the workflows `platform-hub.yml` and `platform-web.yml` ran for the integration branch only; they were
+  removed from agent-core after the integration branch was merged into `develop` (#57); the platform is developed and
+  tested in DFXswiss/agent. In agent-core, `make platform-ci` is the platform gate; the pull-request check of `develop`
+  is `test.yml` (CONTRIBUTING.md).
 - E2E, ATK, PERF and LIVE are not in GitHub CI (they need macOS with Lima and nested virtualization); they run on
   the work devices and produce a local CI report (A38 style) attached to the PR.
 - If GitHub Actions are unavailable, `make platform-ci` (+ `make platform-ci-linux`) on the work devices is the
