@@ -1,6 +1,11 @@
 # Checks of every pull request and of every push to develop and main.
 # Runs on GitHub-hosted runners only. Pull requests from forks get no secret: no job here reads one, and the
 # token is read-only. Keep every run under ten minutes; make a slow job faster instead of raising timeout-minutes.
+#
+# The suite runs in parallel shards, each with a PostgreSQL server of its own; the job `pytest` (the required check)
+# passes only when every shard passed. Time of the longest chain, waiting included: shards 4, then `pytest` 1, then
+# the guard (workflow_run, a38-guard.yml) that may wait behind the guard run of the same head 2 and runs 2:
+# 4 + 1 + 2 + 2 = 9 minutes.
 name: test
 
 on:
@@ -18,11 +23,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  pytest:
+  shard:
+    name: pytest shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
-    # 3 minutes (the longest run before took 135 s). The completion of this run starts the guard (workflow_run, 3),
-    # which may wait behind the guard run of the same head (3): 3 + 3 + 3 = 9 minutes for the whole chain.
-    timeout-minutes: 3
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     services:
       # Throwaway test server for the record tests (RECORD-PROTOCOL.md section 14). The password
       # is a test constant of this container only. The host port is 55432, the same dedicated
@@ -50,4 +58,26 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[test]"
-      - run: pytest
+      - name: pytest (the test files of this shard, .github/pytest_shards.py)
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          python .github/pytest_shards.py "$SHARD" 4 > "$RUNNER_TEMP/shard-files"
+          mapfile -t files < "$RUNNER_TEMP/shard-files"
+          test "${#files[@]}" -gt 0
+          printf '%s\n' "${files[@]}"
+          pytest "${files[@]}"
+
+  pytest:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.shard.result }}
+        run: |
+          echo "shards: ${RESULT}"
+          test "${RESULT}" = success

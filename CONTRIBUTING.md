@@ -36,20 +36,29 @@ The workflows run on GitHub-hosted runners only, never on self-hosted ones. Ever
 request comment or a push stays under ten minutes, waiting and the workflows it starts included: make a slow job
 faster instead of raising its `timeout-minutes`.
 
-- `test.yml` (check `pytest`): every pull request and every push to `develop` and `main`, 3 minutes (the longest run
-  before took 135 s). A new commit of a pull request cancels the run of the older one; every push has a concurrency
-  group of its own, so it neither waits nor is cancelled.
-- `a38-guard.yml`: 3 minutes for a pull request, a comment, a finished `test` run or a dispatch for one pull request
+- `test.yml`: every pull request and every push to `develop` and `main`. The suite runs in four parallel shards
+  (`pytest shard 1/4` to `4/4`), each with a PostgreSQL server of its own and 4 minutes;
+  `.github/pytest_shards.py` puts every test file into exactly one shard, balanced by the measured durations in
+  `.github/pytest-durations.json` (update them when a shard comes close to its limit). The job `pytest`, the required
+  check, then passes only when every shard passed (1 minute). A new commit of a pull request cancels the run of the
+  older one; every push has a concurrency group of its own, so it neither waits nor is cancelled. Locally, `pytest`
+  runs the whole suite at once.
+- `a38-guard.yml`: 2 minutes for a pull request, a comment, a finished `test` run or a dispatch for one pull request
   (the longest run before took 83 s). The scheduled sweep of all open pull requests may take 45 minutes; it is no
   pull request or push run.
-- The longest chain: a push to a pull request (or to `develop` or `main`) starts `test` (3), whose completion starts
-  the guard (`workflow_run`), which may wait behind the guard run of the same head started by `pull_request_target`
-  (3) and then runs (3): 3 + 3 + 3 = 9 minutes. A comment run waits at most behind one comment run of the same pull
-  request: 3 + 3 = 6.
+- The longest chain: a push to a pull request (or to `develop` or `main`) starts the shards (4) and then `pytest` (1),
+  whose completion starts the guard (`workflow_run`), which may wait behind the guard run of the same head started by
+  `pull_request_target` (2) and then runs (2): 4 + 1 + 2 + 2 = 9 minutes. A comment run waits at most behind one
+  comment run of the same pull request: 2 + 2 = 4.
 - `agent-core-dev.yaml`, `agent-core-prd.yaml`: build and publish the image on a push to `develop` or `main` (or by
-  `workflow_dispatch`), 8 minutes, no queue, and no workflow follows them.
+  `workflow_dispatch`), 8 minutes, no queue, and no workflow of this repository follows them. What they notify (the
+  image publish endpoint after a push, or a `repository_dispatch` to the repository named by `DISPATCH_REPO` after a
+  manual run) starts follow-up runs outside this repository, which these limits do not cover.
 - `auto-release-pr.yaml`: queues behind its own previous run, 4 minutes each, so wait and run end within 8 minutes.
-  The release pull request it opens with `GITHUB_TOKEN` starts no workflow.
+  The runs of the release pull request it opens with `GITHUB_TOKEN` are created and held for approval; its head is
+  the tip of `develop`, whose push run of `test.yml` already reports the check `pytest` on that commit. Only checks
+  that also report on a push may be required on `main`; `dfx pr guard` is not one of them (`main` is excluded in
+  `.github/pr-guard.json`).
 
 Pull requests from forks get no secret: the checks of a pull request read none, their token is read-only, and nothing
 is built for deployment or published from a pull request. Every action from outside this repository is pinned to a
