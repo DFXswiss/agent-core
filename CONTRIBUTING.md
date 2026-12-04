@@ -30,6 +30,28 @@ is excluded in `.github/pr-guard.json`, and no local CI report is posted for it.
 Measure the local report in a virtual environment with Python 3.12, the version
 CI uses.
 
+## Continuous integration
+
+The workflows run on GitHub-hosted runners only, never on self-hosted ones. Every run of a pull request, a pull
+request comment or a push stays under ten minutes, waiting included: make a slow job faster instead of raising its
+`timeout-minutes`.
+
+- `test.yml` (check `pytest`): every pull request and every push to `develop` and `main`, 8 minutes. A new commit of a
+  pull request cancels the run of the older one; every push has a concurrency group of its own, so it neither waits
+  nor is cancelled.
+- `a38-guard.yml`: 4 minutes for a pull request, a comment or a finished `test` run, so a run that waits behind the
+  run of the same head still ends within 8 minutes. The scheduled sweep of all open pull requests may take 45
+  minutes; it is no pull request or push run.
+- `agent-core-dev.yaml`, `agent-core-prd.yaml`: build and publish the image on a push to `develop` or `main` (or by
+  `workflow_dispatch`), 8 minutes, no queue.
+- `auto-release-pr.yaml`: queues behind its own previous run, 4 minutes each, so wait and run end within 8 minutes.
+- `platform-hub.yml`, `platform-web.yml`: started by hand only (`workflow_dispatch`), 30 minutes each
+  (docs/platform/spec/07-testing.md section 8).
+
+Pull requests from forks get no secret: the checks of a pull request read none, their token is read-only, and nothing
+is built for deployment or published from a pull request. Every action from outside this repository is pinned to a
+full commit SHA.
+
 ## Dashboard lists (newest first)
 
 Every list on the website, and every array of rows in `GET /api/state`, is **newest first**. Newest means the latest change, not insertion order and not alphabetical id.

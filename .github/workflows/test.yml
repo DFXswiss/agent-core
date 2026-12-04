@@ -1,3 +1,6 @@
+# Checks of every pull request and of every push to develop and main.
+# Runs on GitHub-hosted runners only. Pull requests from forks get no secret: no job here reads one, and the
+# token is read-only. Keep every run under ten minutes; make a slow job faster instead of raising timeout-minutes.
 name: test
 
 on:
@@ -5,9 +8,19 @@ on:
   push:
     branches: [develop, main]
 
+permissions:
+  contents: read
+
+# A new commit of a pull request cancels the run of the older one; every push has a group of its own, so a push run
+# neither waits nor is cancelled.
+concurrency:
+  group: test-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     services:
       # Throwaway test server for the record tests (RECORD-PROTOCOL.md section 14). The password
       # is a test constant of this container only. The host port is 55432, the same dedicated
@@ -20,15 +33,19 @@ jobs:
           - 127.0.0.1:55432:5432
         options: >-
           --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 20
+          --health-retries 30
     env:
       AGENT_CORE_TEST_POSTGRES: postgresql://postgres:postgres@127.0.0.1:55432/postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: pip install -e ".[test]"
       - run: pytest

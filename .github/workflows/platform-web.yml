@@ -1,12 +1,12 @@
 # Platform web gate (docs/platform/spec/07-testing.md section 8): the same commands as `make platform-web`.
 # The Playwright suite runs against the real hub (scripts/hub_test_server.py) on a throwaway PostgreSQL.
+# Started by hand only (workflow_dispatch on a branch, for example develop), like platform-hub.yml: the integration
+# branch it ran for was merged into develop. A manual run is no pull request or push run and may take longer than ten
+# minutes.
 name: platform-web
 
 on:
-  pull_request:
-    branches: [ad5f2026-agent-platform]
-  push:
-    branches: [ad5f2026-agent-platform]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,6 +14,7 @@ permissions:
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       # Throwaway test server; the password is a constant of this container only.
       postgres:
@@ -34,13 +35,17 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - working-directory: .
         run: pip install -e ".[platform]"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: web/.nvmrc
           cache: npm

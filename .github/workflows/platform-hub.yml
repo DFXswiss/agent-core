@@ -1,11 +1,12 @@
 # Platform hub gate (docs/platform/spec/07-testing.md section 8): lint, types, tests with 100 % coverage, contracts.
+# Started by hand only (workflow_dispatch on a branch, for example develop): the integration branch it ran for was
+# merged into develop, and test_legacy_untouched fails on every pull request that changes a legacy file, so the gate
+# cannot be a pull-request check of develop. A manual run is no pull request or push run and may take longer than ten
+# minutes.
 name: platform-hub
 
 on:
-  pull_request:
-    branches: [ad5f2026-agent-platform]
-  push:
-    branches: [ad5f2026-agent-platform]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +14,7 @@ permissions:
 jobs:
   hub:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       # Throwaway test server; the password is a constant of this container only.
       postgres:
@@ -29,16 +31,19 @@ jobs:
     env:
       AGENT_HUB_TEST_POSTGRES: postgresql://postgres:postgres@127.0.0.1:55432/postgres
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # test_legacy_untouched compares with origin/develop.
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: pip install -e ".[platform,platform-test]"
       # The contract tests also run the TypeScript harness contracts/tools/validate.mjs (Ajv).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: npm
