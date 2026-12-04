@@ -33,22 +33,32 @@ CI uses.
 ## Continuous integration
 
 The workflows run on GitHub-hosted runners only, never on self-hosted ones. Every run of a pull request, a pull
-request comment or a push stays under ten minutes, waiting included: make a slow job faster instead of raising its
-`timeout-minutes`.
+request comment or a push stays under ten minutes, waiting and the workflows it starts included: make a slow job
+faster instead of raising its `timeout-minutes`.
 
-- `test.yml` (check `pytest`): every pull request and every push to `develop` and `main`, 8 minutes. A new commit of a
-  pull request cancels the run of the older one; every push has a concurrency group of its own, so it neither waits
-  nor is cancelled.
-- `a38-guard.yml`: 4 minutes for a pull request, a comment or a finished `test` run, so a run that waits behind the
-  run of the same head still ends within 8 minutes. The scheduled sweep of all open pull requests may take 45
-  minutes; it is no pull request or push run.
+- `test.yml` (check `pytest`): every pull request and every push to `develop` and `main`, 3 minutes (the longest run
+  before took 135 s). A new commit of a pull request cancels the run of the older one; every push has a concurrency
+  group of its own, so it neither waits nor is cancelled.
+- `a38-guard.yml`: 3 minutes for a pull request, a comment, a finished `test` run or a dispatch for one pull request
+  (the longest run before took 83 s). The scheduled sweep of all open pull requests may take 45 minutes; it is no
+  pull request or push run.
+- The longest chain: a push to a pull request (or to `develop` or `main`) starts `test` (3), whose completion starts
+  the guard (`workflow_run`), which may wait behind the guard run of the same head started by `pull_request_target`
+  (3) and then runs (3): 3 + 3 + 3 = 9 minutes. A comment run waits at most behind one comment run of the same pull
+  request: 3 + 3 = 6.
 - `agent-core-dev.yaml`, `agent-core-prd.yaml`: build and publish the image on a push to `develop` or `main` (or by
-  `workflow_dispatch`), 8 minutes, no queue.
+  `workflow_dispatch`), 8 minutes, no queue, and no workflow follows them.
 - `auto-release-pr.yaml`: queues behind its own previous run, 4 minutes each, so wait and run end within 8 minutes.
+  The release pull request it opens with `GITHUB_TOKEN` starts no workflow.
 
 Pull requests from forks get no secret: the checks of a pull request read none, their token is read-only, and nothing
 is built for deployment or published from a pull request. Every action from outside this repository is pinned to a
 full commit SHA.
+
+The one deliberate exception to "no write token in runs of fork pull requests" is the A38 guard (`a38-guard.yml`). It
+runs on `pull_request_target` and `issue_comment` with the write scopes its guide requires (statuses, pull requests,
+issues, contents, actions), so that it can set statuses, comment, mark Ready and approve held runs. It is a trusted
+action pinned to a reviewed commit of DFXswiss/agent, and it checks out and runs no code of the pull request.
 
 ## Dashboard lists (newest first)
 
