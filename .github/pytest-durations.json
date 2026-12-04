@@ -26,6 +26,7 @@
   "tests/test_passkey_webauthn.py": 0.0,
   "tests/test_prd_publish.py": 0.0,
   "tests/test_prs.py": 0.8,
+  "tests/test_pytest_shards.py": 0.1,
   "tests/test_record_commands.py": 27.8,
   "tests/test_record_connection.py": 0.0,
   "tests/test_record_endpoint_rules.py": 13.7,
