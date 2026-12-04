@@ -45,8 +45,6 @@ request comment or a push stays under ten minutes, waiting included: make a slow
 - `agent-core-dev.yaml`, `agent-core-prd.yaml`: build and publish the image on a push to `develop` or `main` (or by
   `workflow_dispatch`), 8 minutes, no queue.
 - `auto-release-pr.yaml`: queues behind its own previous run, 4 minutes each, so wait and run end within 8 minutes.
-- `platform-hub.yml`, `platform-web.yml`: started by hand only (`workflow_dispatch`), 30 minutes each
-  (docs/platform/spec/07-testing.md section 8).
 
 Pull requests from forks get no secret: the checks of a pull request read none, their token is read-only, and nothing
 is built for deployment or published from a pull request. Every action from outside this repository is pinned to a
