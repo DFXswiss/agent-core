@@ -74,7 +74,9 @@ Small decisions of the foundation package; they apply to both repositories.
     sitting in `platform-guest-linux.yml` (07 §8). The guest workflow has no push/PR trigger of its own (it would
     run twice), only `workflow_call` and `workflow_dispatch`.
 17. `platform-web.yml` skips every step with a message while `web/package.json` does not exist. The SRI/CSP check
-    of 07 §8 is part of `npm run build`, which WEB-01 creates.
+    of 07 §8 is part of `npm run build`, which WEB-01 creates. (`platform-web.yml` was later removed from agent-core
+    after the integration branch was merged into `develop` (#57); the platform is developed and tested in
+    DFXswiss/agent.)
 
 ## Interfaces of the work-package tools (`tools/wp/` in the planning workspace)
 18. `e2e.sh` runs `e2e/platform/run.sh --topology t1|t2 [--only IDs] [--live] [--repeat N]` (T2 adds

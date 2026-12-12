@@ -9,7 +9,7 @@
       "name": "pytest",
       "timeout_s": 1800,
       "workflow": ".github/workflows/test.yml",
-      "job": "pytest",
+      "job": "shard",
       "executor": {
         "adapter": "commands",
         "config": {
@@ -38,6 +38,11 @@
     }
   ],
   "exclusions": [
+    {
+      "workflow": ".github/workflows/test.yml",
+      "job": "pytest",
+      "reason": "Runs no test: it passes only when every shard of the job shard passed and keeps the name of the required GitHub check pytest. The local job pytest runs the whole suite, which covers every shard."
+    },
     {
       "workflow": ".github/workflows/agent-core-dev.yaml",
       "job": "build-and-push",

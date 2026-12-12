@@ -52,7 +52,13 @@ jobs:
       group: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.all_open)) && format('a38-pr-guard-sweep-{0}', github.repository) || format('a38-pr-guard-event-{0}-{1}', github.repository, github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.event.issue.number || github.event.inputs.pr || github.run_id) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.all_open)) && 45 || 10 }}
+    # Event runs: 2 minutes (the longest run before took 83 s). Longest chain: the test shards (4) and the job
+    # pytest (1), then this run started by workflow_run, which may wait behind the pull_request_target run of the
+    # same head (2) and runs (2): 4 + 1 + 2 + 2 = 9 minutes.
+    # The sweep of all open pull requests (schedule or dispatch) is no pull request or push run and keeps 45.
+    # Deliberate exception to "no write token in fork pull request runs": the write scopes above are the ones the
+    # guard guide requires; the action is pinned to a reviewed commit and checks out and runs no pull request code.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.all_open)) && 45 || 2 }}
     steps:
       - name: dfx pr guard
         uses: DFXswiss/agent/.github/actions/a38-guard@3528240c62d72e8f50f8ec5ddda0c4d213f0f04a

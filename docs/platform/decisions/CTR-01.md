@@ -114,7 +114,8 @@ conventions themselves are in `contracts/README.md`.
    test (`pytest.fail`); `tools/wp/start.sh` already runs `npm ci` in `contracts/`.
 26. `ajv` is pinned exactly (8.20.0) in `contracts/package.json` (development dependency of this directory only, own
    lock file). The GitHub workflow `platform-hub.yml` gets Node and `npm ci --prefix contracts` before the pytest
-   step (additive).
+   step (additive). (`platform-hub.yml` was later removed from agent-core after the integration branch was merged
+   into `develop` (#57); the platform is developed and tested in DFXswiss/agent.)
 27. The agent copy: the merge of this package's agent-core part already syncs `contracts/` into `agent` through the
    merge script's fallback (rsync + VERSION check, commit `Sync the contracts from agent-core.`), because
    `scripts/sync-contracts.sh` does not exist in `agent` yet. The agent part of CTR-01 then adds the script and its
