@@ -12,7 +12,15 @@
     },
     "tests": {
       "paths": ["tests/**", "web/tests/**", "web/e2e/**/*.spec.ts", "e2e/platform/tests/**", "e2e/platform/specs/**"],
-      "except": ["**/*.ini", "**/*.config.*", "**/tsconfig*.json", "**/conftest.py"]
+      "except": [
+        "**/*.ini",
+        "**/*.config.*",
+        "**/tsconfig*.json",
+        "**/conftest.py",
+        "**/setup*.ts",
+        "**/global-setup*",
+        "**/global-teardown*"
+      ]
     }
   }
 }
