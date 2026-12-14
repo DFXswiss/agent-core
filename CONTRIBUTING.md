@@ -1,7 +1,7 @@
 # Contributing
 
 - Branch from `develop`. Never push to `develop` or `main`.
-- Open a draft pull request. For a pull request into `develop` the A38 guard sets Ready (see below). A human merges. agent.dfx.swiss merges a pull request of the classes in `.github/auto-merge.json` (Markdown-only or tests-only) automatically once every ADR-695 condition holds; everything else a human merges.
+- Open a draft pull request. For a pull request into `develop` the A38 guard sets Ready (see below). A human merges. Planned: once DFXswiss/agent#1132 is rolled out, agent.dfx.swiss merges a pull request of the classes in `.github/auto-merge.json` (Markdown-only or tests-only) automatically once every ADR-695 condition holds; everything else a human merges.
 - Sign commits with the GitHub identity that owns the commits.
 - Public repository: English for commits, pull requests, and comments.
 - Do not name private repositories, internal hostnames, or internal infrastructure.

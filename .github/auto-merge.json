@@ -19,7 +19,23 @@
         "**/conftest.py",
         "**/setup*.ts",
         "**/global-setup*",
-        "**/global-teardown*"
+        "**/global-teardown*",
+        "tests/platform/hub/test_schema.py",
+        "tests/platform/test_hygiene.py",
+        "tests/platform/contracts/test_ctr02.py",
+        "tests/platform/contracts/harness.py",
+        "tests/platform/migrations/test_positions.py",
+        "tests/platform/tool/realhub/test_examples.py",
+        "tests/platform/runner_decisions/**",
+        "tests/platform/*.py",
+        "tests/platform/*.json",
+        "tests/test_dev_publish.py",
+        "tests/test_prd_publish.py",
+        "tests/test_pytest_shards.py",
+        "tests/test_no_generated_pages.py",
+        "web/tests/core/hygiene.test.ts",
+        "e2e/platform/tests/support.py",
+        "e2e/platform/tests/test_config.py"
       ]
     }
   }
