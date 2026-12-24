@@ -12,9 +12,7 @@
 ## Local CI report (A38)
 
 Pull requests into `develop` follow the A38 process defined in
-[docs/a38.md](https://github.com/DFXswiss/agent/blob/3528240c62d72e8f50f8ec5ddda0c4d213f0f04a/docs/a38.md)
-and the guard guide
-[docs/a38-guard.md](https://github.com/DFXswiss/agent/blob/3528240c62d72e8f50f8ec5ddda0c4d213f0f04a/docs/a38-guard.md)
+[docs/a38.md](https://github.com/DFXswiss/agent/blob/92dddcbe2d230bc7b4af6f514f67c7eb29e60ff0/docs/a38.md)
 of DFXswiss/agent: the author posts a complete local CI report for the current
 head and a review record as separate comments. The configuration is
 [`.github/a38.json`](.github/a38.json) and
