@@ -1650,14 +1650,15 @@ A change of the steps changes the file in the same pull request.
     the machine that measures the report has Chromium's system libraries installed. With
     `AGENT_CORE_E2E_REQUIRED` set to `1` a missing library fails the job, it never skips it.
   - `.github/pr-guard.json`: `"e2e"` added to `lifecycle.required_checks[".github/workflows/test.yml"]`,
-    after `"pytest"`, so that the guard sets Ready only while both jobs are green.
+    after `"pytest"`, so that agent.dfx.swiss (the check run `agent/approval` and the hub) asks
+    for both jobs green.
     `.github/workflows/test.yml` is already in `workflow_approval.workflows` and in
     `lifecycle.required_workflows`; nothing else in that file changes.
   - `CONTRIBUTING.md`: the sentence "Run `pytest` before you push." becomes "Run `pytest` and,
     with the `e2e` extra and Chromium installed (`pip install -e ".[test,e2e]"` and
     `python -m playwright install chromium`), `AGENT_CORE_E2E_REQUIRED=1 pytest -m e2e tests/e2e`
     before you push."
-- The guard reads its policy as described in CONTRIBUTING.md. Where it reads
+- agent.dfx.swiss reads the policy as described in CONTRIBUTING.md. Where it reads
   `.github/pr-guard.json` from the default branch, the new required check applies to the pull
   requests after this change reached that branch; for the pull request of this change itself, its
   reviewers confirm that the `e2e` job is green before they approve.

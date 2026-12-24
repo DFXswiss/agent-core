@@ -1,7 +1,7 @@
 # Contributing
 
 - Branch from `develop`. Never push to `develop` or `main`.
-- Open a draft pull request. For a pull request into `develop` the A38 guard sets Ready (see below). A human merges.
+- Open a draft pull request. agent.dfx.swiss judges a pull request into `develop` (see below); no guard sets Ready. A human merges.
 - Sign commits with the GitHub identity that owns the commits.
 - Public repository: English for commits, pull requests, and comments.
 - Do not name private repositories, internal hostnames, or internal infrastructure.
@@ -22,8 +22,14 @@ head and a review record as separate comments. The configuration is
 
 A pull request needs two reviews. One review is enough only when the opener is
 listed in `one_review_authors` of the trusted `.github/pr-guard.json` on the
-default branch. The guard workflow, not the author, sets Ready. Bootstrap of
-this policy follows the approval path in the standard.
+default branch. Bootstrap of this policy follows the approval path in the
+standard.
+
+agent.dfx.swiss judges A38 with the check run `agent/approval` of its approval
+gate and with its hub, which replaces the status `A38 / report (develop)`. No
+guard workflow runs in this repository, and no guard sets Ready:
+`.github/pr-guard.json` keeps the lifecycle without auto-ready
+(`lifecycle.auto_ready` and `workflow_approval.enabled` are false).
 
 The release pull request from `develop` to `main` is outside this scope: `main`
 is excluded in `.github/pr-guard.json`, and no local CI report is posted for it.
@@ -43,13 +49,8 @@ faster instead of raising its `timeout-minutes`.
   check, then passes only when every shard passed (1 minute). A new commit of a pull request cancels the run of the
   older one; every push has a concurrency group of its own, so it neither waits nor is cancelled. Locally, `pytest`
   runs the whole suite at once.
-- `a38-guard.yml`: 2 minutes for a pull request, a comment, a finished `test` run or a dispatch for one pull request
-  (the longest run before took 83 s). The scheduled sweep of all open pull requests may take 45 minutes; it is no
-  pull request or push run.
-- The longest chain: a push to a pull request (or to `develop` or `main`) starts the shards (4) and then `pytest` (1),
-  whose completion starts the guard (`workflow_run`), which may wait behind the guard run of the same head started by
-  `pull_request_target` (2) and then runs (2): 4 + 1 + 2 + 2 = 9 minutes. A comment run waits at most behind one
-  comment run of the same pull request: 2 + 2 = 4.
+- The longest chain: a push to a pull request (or to `develop` or `main`) starts the shards (4) and then `pytest` (1):
+  4 + 1 = 5 minutes. No workflow follows `test` and none runs on a comment.
 - `agent-core-dev.yaml`, `agent-core-prd.yaml`: build and publish the image on a push to `develop` or `main` (or by
   `workflow_dispatch`), 8 minutes, no queue, and no workflow of this repository follows them. What they notify (the
   image publish endpoint after a push, or a `repository_dispatch` to the repository named by `DISPATCH_REPO` after a
@@ -57,17 +58,12 @@ faster instead of raising its `timeout-minutes`.
 - `auto-release-pr.yaml`: queues behind its own previous run, 4 minutes each, so wait and run end within 8 minutes.
   The runs of the release pull request it opens with `GITHUB_TOKEN` are created and held for approval; its head is
   the tip of `develop`, whose push run of `test.yml` already reports the check `pytest` on that commit. Only checks
-  that also report on a push may be required on `main`; `dfx pr guard` is not one of them (`main` is excluded in
-  `.github/pr-guard.json`).
+  that also report on a push may be required on `main`.
 
 Pull requests from forks get no secret: the checks of a pull request read none, their token is read-only, and nothing
 is built for deployment or published from a pull request. Every action from outside this repository is pinned to a
-full commit SHA.
-
-The one deliberate exception to "no write token in runs of fork pull requests" is the A38 guard (`a38-guard.yml`). It
-runs on `pull_request_target` and `issue_comment` with the write scopes its guide requires (statuses, pull requests,
-issues, contents, actions), so that it can set statuses, comment, mark Ready and approve held runs. It is a trusted
-action pinned to a reviewed commit of DFXswiss/agent, and it checks out and runs no code of the pull request.
+full commit SHA. No workflow runs on `pull_request_target` or on a comment, so no run of a fork pull request holds a
+write token.
 
 ## Dashboard lists (newest first)
 
