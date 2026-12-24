@@ -57,11 +57,6 @@
       "workflow": ".github/workflows/auto-release-pr.yaml",
       "job": "create-release-pr",
       "reason": "Repository housekeeping after a push to develop: opens the develop to main release pull request through the GitHub API; measures nothing about the change, not a pull-request test."
-    },
-    {
-      "workflow": ".github/workflows/a38-guard.yml",
-      "job": "guard",
-      "reason": "The report guard itself: trusted pinned workflow that audits A38 reports; not a pull-request test."
     }
   ]
 }

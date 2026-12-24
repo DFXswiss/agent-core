@@ -159,7 +159,8 @@ Rules:
 - E2E Python coverage (hub/runner processes under E2E) is collected for information only and is not part of
   the gate; the gate must be reached by unit/integration tests.
 - Enforcement: the CI jobs of §8 fail below 100 %; `make platform-ci` fails locally; the A38 local CI report
-  (`.github/a38.json` style) lists the platform jobs, so the PR guard cannot mark a PR ready without them.
+  (`.github/a38.json` style) lists the platform jobs, so agent.dfx.swiss (check run `agent/approval`) does not
+  pass a PR without them.
 
 ## 4. Contract tests
 
