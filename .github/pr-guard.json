@@ -1,0 +1,39 @@
+{
+  "schema": "pr-guard/v1",
+  "a38": {
+    "enforce": [
+      "develop"
+    ],
+    "exclude": [
+      "main"
+    ],
+    "default": "enforce"
+  },
+  "one_review_authors": [
+    "davidleomay",
+    "TaprootFreak",
+    "TaprootFreakAI",
+    "Danswar",
+    "davidleomayAI",
+    "Daniel-DFX"
+  ],
+  "workflow_approval": {
+    "enabled": false,
+    "workflows": [
+      ".github/workflows/test.yml"
+    ]
+  },
+  "lifecycle": {
+    "enabled": true,
+    "auto_ready": false,
+    "required_workflows": [
+      ".github/workflows/test.yml"
+    ],
+    "ignored_workflows": [],
+    "required_checks": {
+      ".github/workflows/test.yml": [
+        "pytest"
+      ]
+    }
+  }
+}
